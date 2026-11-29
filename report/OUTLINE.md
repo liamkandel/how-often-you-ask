@@ -128,33 +128,33 @@ Source: `lit_review/LITERATURE_REVIEW.md`.
 - [x] **Figure 3** `results/figures/fig_sensitivity.pdf` (`scripts/12_fig_sensitivity.py`). Full width. Caption idea: "Reduction in prediction error from adding asking rate (Experiment 2 → Experiment 1; higher is better; shaded: 95% intervals). Left: where early practice ends (default: problems 1–6 of 12 and 1–5 of 11). Middle: messages needed to count a problem as asked; 87–89% of asked problems had a single message, so requiring 2+ removes the signal. Right: ridge penalty on standardized features; small values match ordinary least squares."
 - [x] **Main-results figure** for RQ1 or the case study: `results/figures/fig_scissors.pdf` (`scripts/06_fig_scissors.py`). Full width.
 - [ ] **Tables 1–4** in LaTeX (numbers above).
-- [ ] **BibTeX** for the ~20 references below. Get each from ACM DL, DBLP, or Google Scholar, cite the published version, and verify the ones marked *.
+- [x] **BibTeX**: `report/references.bib`, 22 entries, all verified. Fetched from Crossref (by DOI) and arXiv, using published versions where they exist. Three entries are hand-written and marked `HAND`. Before submitting, open the LearnLM/Eedi report PDF and confirm its exact title.
 - [ ] Footnote on page 1: https://github.com/liamkandel/how-often-you-ask
 - [ ] A sentence on AI-tool use (Claude, Codex), matching the README.
 
-### Reference list to collect
+### References (`report/references.bib`): cite with `\cite{key}`
 
-| Paper | Where | Verified |
+| Key | Paper | Venue |
 |---|---|---|
-| Liu, Christian, Dumbalska, Bakker, Dubey. AI Assistance Reduces Persistence and Hurts Independent Performance | COLM 2026 / arXiv:2604.04721 | yes |
-| Bastani et al. Generative AI without guardrails can harm learning | PNAS 2025 | yes |
-| Contractor & Reyes. Experimental Evidence on the Learning Impact of Generative AI | IZA DP 18792 / arXiv:2607.08849 | yes |
-| Li, Bianchi, Zou, Zhou. Human-AI Conversational Behaviors Predict Unassisted Task Performance | arXiv:2610.09547 | yes |
-| Chen et al. Chat-Based Support Alone May Not Be Enough | AIED 2026 / arXiv:2602.18807 | yes |
-| McNichols, Ikram, Lan. The StudyChat Dataset | LAK 2026 | yes |
-| Rismanchian et al. Faster Completion, Less Learning | arXiv:2605.21629 | yes |
-| Shen & Tamkin. How AI Impacts Skill Formation | arXiv:2601.20245 | yes |
-| Jing Liu et al. Course-Integrated AI Tutoring RCT | IZA DP 18989 | yes |
-| LearnLM Team & Eedi. Measuring the impact of AI tutoring | Tech report 2026 | yes |
-| Fan et al. Beware of metacognitive laziness | BJET 2025 | yes |
-| Kestin et al. AI tutoring outperforms in-class active learning | Sci. Rep. 2025 | yes |
-| Pardos & Bhandari. ChatGPT-generated help… | PLOS ONE 2024 | yes |
-| Nie et al. The GPT Surprise | arXiv:2407.09975 | yes |
-| Lee et al. Impact of GenAI on Critical Thinking | CHI 2025 | yes |
-| Gerlich. AI Tools in Society | Societies 2025 | yes |
-| Kosmyna et al. Your Brain on ChatGPT | arXiv:2506.08872 | yes |
-| Risko & Gilbert. Cognitive Offloading | Trends in Cognitive Sciences 2016 | * |
-| Chang Liu et al. Behavioral Indicators of Overreliance | CHI 2026 | * |
-| Valle Torre, Specht, Oertel. LLM Chatbots in High School Programming | SAC 2026 | * |
-| Teo et al. AI Assistants Overassist | arXiv:2607.21306 | * |
-| Melumad & Yun. LLMs vs web search on depth of learning | PNAS Nexus 2025 | yes |
+| `liu2026assistance` | Liu, Christian, Dumbalska, Bakker, Dubey. AI Assistance Reduces Persistence and Hurts Independent Performance | COLM 2026 |
+| `bastani2025guardrails` | Bastani et al. Generative AI without guardrails can harm learning | PNAS 2025 |
+| `contractor2026learning` | Contractor & Reyes. Experimental Evidence on the Learning Impact of Generative AI | IZA DP 18792 |
+| `li2026conversational` | Li, Bianchi, Zou, Zhou. Human-AI Conversational Behaviors Predict Unassisted Task Performance | arXiv 2026 |
+| `chen2026chatbased` | Chen et al. Chat-Based Support Alone May Not Be Enough | AIED 2026 (LNCS) |
+| `mcnichols2026studychat` | McNichols, Ikram, Lan. The StudyChat Dataset | LAK 2026 |
+| `rismanchian2026faster` | Rismanchian et al. Faster Completion, Less Learning | arXiv 2026 |
+| `shen2026skill` | Shen & Tamkin. How AI Impacts Skill Formation | arXiv 2026 |
+| `liu2026tutoring` | Jing Liu et al. Course-integrated AI Tutoring RCT | IZA DP 18989 |
+| `learnlm2026tutoring` | LearnLM Team & Eedi. Measuring the impact of AI tutoring | Tech report 2026 |
+| `fan2025metacognitive` | Fan et al. Beware of metacognitive laziness | BJET 2025 |
+| `kestin2025tutoring` | Kestin et al. AI tutoring outperforms in-class active learning | Sci. Rep. 2025 |
+| `pardos2024chatgpt` | Pardos & Bhandari. ChatGPT-generated help… | PLOS ONE 2024 |
+| `nie2025gpt` | Nie et al. The GPT Surprise | L@S 2025 |
+| `lee2025critical` | Lee et al. Impact of Generative AI on Critical Thinking | CHI 2025 |
+| `gerlich2025offloading` | Gerlich. AI Tools in Society | Societies 2025 |
+| `kosmyna2025brain` | Kosmyna et al. Your Brain on ChatGPT | arXiv 2025 |
+| `risko2016offloading` | Risko & Gilbert. Cognitive Offloading | Trends Cogn. Sci. 2016 |
+| `liu2026overreliance` | Chang Liu et al. Behavioral Indicators of Overreliance | CHI 2026 |
+| `valletorre2026chatbots` | Valle Torre, Specht, Oertel. LLM Chatbots in High School Programming | SAC 2026 |
+| `teo2026overassist` | Teo et al. AI Assistants Overassist | arXiv 2026 |
+| `melumad2025search` | Melumad & Yun. LLMs vs web search on depth of learning | PNAS Nexus 2025 |
