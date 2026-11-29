@@ -1,0 +1,17 @@
+<section id="setup" style="gap:32px;">
+<p class="eyebrow">THE TEST</p>
+<h2 class="title">The test: predict each person’s score once the AI is gone</h2>
+<div style="display:flex; gap:64px;">
+<div class="stat"><p class="body-strong">Prediction error</p><p class="body">How many points off the prediction is, on average. Lower is better.</p><p class="small">Example: predicted 50%, actually solved 67% → 17 points off</p></div>
+<div class="stat"><p class="body-strong">Fair split</p><p class="body">Build on Experiment 2 (348 people). Test once on Experiment 1 (191 different people).</p></div>
+</div>
+<div style="flex:1;"></div>
+<table style="font-size:26px;">
+<tr><th style="width:30%">Model</th><th style="width:70%">What it uses to predict</th></tr>
+<tr><td>Baseline 1</td><td>The average score (same guess for everyone)</td></tr>
+<tr><td>Baseline 2</td><td>Practice score</td></tr>
+<tr><td>Baseline 3</td><td>Practice score + type of help asked for, as in earlier chat studies</td></tr>
+<tr><td>Mine</td><td>Practice score + asking rate</td></tr>
+</table>
+<aside>To test the idea, I try to predict each person’s score once the AI is gone, and measure prediction error: how many points off, on average. Lower is better. I build the model on Experiment 2 and test it one time on Experiment 1, which is a different group of people. I compare four models: guessing the average, using practice score, using practice score plus the type of help people asked for, which is what earlier chat studies used, and mine, practice score plus asking rate.</aside>
+</section>

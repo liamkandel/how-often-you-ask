@@ -1,0 +1,107 @@
+{
+ "n_prompts": 4464,
+ "n_llm_labeled": 4464,
+ "llm_dist": {
+  "ANSWER": 3262,
+  "PROCESS": 679,
+  "VERIFY": 325,
+  "OTHER": 198
+ },
+ "rule4_dist": {
+  "ANSWER": 3263,
+  "OTHER": 743,
+  "PROCESS": 263,
+  "VERIFY": 195
+ },
+ "agree_4class": 0.8084677419354839,
+ "kappa_4class": 0.5708813845774001,
+ "kappa_binary_answer": 0.7352275342139354,
+ "kappa_binary_primary_vs_llm": 0.346987562818146,
+ "confusion_rows_rule_cols_llm": {
+  "ANSWER": {
+   "ANSWER": 3030,
+   "PROCESS": 19,
+   "VERIFY": 0,
+   "OTHER": 213
+  },
+  "PROCESS": {
+   "ANSWER": 138,
+   "PROCESS": 231,
+   "VERIFY": 9,
+   "OTHER": 301
+  },
+  "VERIFY": {
+   "ANSWER": 75,
+   "PROCESS": 11,
+   "VERIFY": 179,
+   "OTHER": 60
+  },
+  "OTHER": {
+   "ANSWER": 20,
+   "PROCESS": 2,
+   "VERIFY": 7,
+   "OTHER": 169
+  }
+ },
+ "by_exp_kappa4": {
+  "exp1": 0.6444905745062837,
+  "exp2": 0.5515121461745303,
+  "exp3": 0.4129061688539547
+ },
+ "rule6_by_llm": {
+  "ANSWER": {
+   "ANSWER": 1776,
+   "EXPR": 1097,
+   "OTHER": 213,
+   "PASTE": 157,
+   "PROCESS": 19,
+   "VERIFY": 0
+  },
+  "OTHER": {
+   "ANSWER": 5,
+   "EXPR": 15,
+   "OTHER": 169,
+   "PASTE": 0,
+   "PROCESS": 2,
+   "VERIFY": 7
+  },
+  "PROCESS": {
+   "ANSWER": 130,
+   "EXPR": 5,
+   "OTHER": 301,
+   "PASTE": 3,
+   "PROCESS": 231,
+   "VERIFY": 9
+  },
+  "VERIFY": {
+   "ANSWER": 28,
+   "EXPR": 45,
+   "OTHER": 60,
+   "PASTE": 2,
+   "PROCESS": 11,
+   "VERIFY": 179
+  }
+ },
+ "exp2_person_split": {
+  "llm": {
+   "mostly_answers": 0.6063218390804598,
+   "hints_or_other": 0.27298850574712646,
+   "no_use": 0.1206896551724138
+  },
+  "rules": {
+   "mostly_answers": 0.603448275862069,
+   "hints_or_other": 0.27586206896551724,
+   "no_use": 0.1206896551724138
+  },
+  "paper_self_report": {
+   "mostly_answers": 0.61,
+   "hints_or_other": 0.27,
+   "no_use": 0.12
+  },
+  "midterm_jev": {
+   "mostly_answers": 0.66,
+   "hints_or_other": 0.22,
+   "no_use": 0.12
+  }
+ }
+}

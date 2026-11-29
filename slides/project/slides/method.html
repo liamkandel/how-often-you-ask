@@ -1,0 +1,31 @@
+<section id="method">
+<p class="eyebrow">THE METHOD</p>
+<h2 class="title">Asking rate: the share of practice problems where someone asked the AI</h2>
+<div style="display:flex; flex-direction:column; gap:24px;">
+<div class="squares in" style="--i:0">
+<div class="sq sq-on"><p class="sq-num-on">1</p></div>
+<div class="sq sq-off"><p class="sq-num-off">2</p></div>
+<div class="sq sq-on"><p class="sq-num-on">3</p></div>
+<div class="sq sq-on"><p class="sq-num-on">4</p></div>
+<div class="sq sq-off"><p class="sq-num-off">5</p></div>
+<div class="sq sq-on"><p class="sq-num-on">6</p></div>
+<div class="sq sq-on"><p class="sq-num-on">7</p></div>
+<div class="sq sq-off"><p class="sq-num-off">8</p></div>
+<div class="sq sq-on"><p class="sq-num-on">9</p></div>
+<div class="sq sq-on"><p class="sq-num-on">10</p></div>
+<div class="sq sq-off"><p class="sq-num-off">11</p></div>
+</div>
+<div class="legend">
+<div class="key"><div class="key-on"></div><p class="key-text">Asked the AI</p></div>
+<div class="key"><div class="key-off"></div><p class="key-text">Did it without asking</p></div>
+</div>
+<p class="result-line">Example: asked on 7 of 11 problems → asking rate 64%</p>
+</div>
+<div style="flex:1;"></div>
+<div class="steps">
+<div class="step in" style="--i:1"><p class="step-n">1 · COUNT</p><p class="step-text">Find each person’s asking rate, early and late in practice. No labeling needed.</p></div>
+<div class="step in" style="--i:2"><p class="step-n">2 · PREDICT</p><p class="step-text">Predict their score on their own from practice score plus asking rate.</p></div>
+<div class="step in" style="--i:3"><p class="step-n">3 · TEST</p><p class="step-text">Build the model on Experiment 2, then test it on Experiment 1’s different people.</p></div>
+</div>
+<aside>Asking rate is simple. Each square is a practice problem. Orange means the person asked the AI on that problem. This example person asked on 7 of 11, so their asking rate is 64 percent. I count it separately for early and late practice. Then I predict how each person will do on their own, using their practice score plus their asking rate. To test it fairly, I build the model on Experiment 2 and check it on Experiment 1, a different group of people. What’s new: earlier studies looked at whether people had AI, or what kind of help they asked for. Asking rate is a simple count any course or app could log.</aside>
+</section>

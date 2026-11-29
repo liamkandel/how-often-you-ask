@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Data: never commit (Liu et al. release has no license; StudyChat is gated). Use scripts/00_get_data.sh.
+data/raw/
+data/derived/liu_first_prompts.csv
+data/derived/liu_first_prompts_rules.csv
+data/derived/llm_batches/*.jsonl
+data/derived/llm_batches/*.log
+
+# Course PDFs and run logs (logs can contain copied message text)
+/*.pdf
+results/*.pdf
+*.log
+
+# Superseded walkthrough page (kept locally only)
+explainer/
