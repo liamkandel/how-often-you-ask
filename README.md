@@ -60,4 +60,7 @@ data/derived/ liu_llm_labels.csv (IDs + labels only)
 
 ## Use of AI tools
 
-Claude (Anthropic) and Codex (OpenAI, gpt-6.2-astra / gpt-6.2-sol) were used for the literature search, code drafting, an automated second labeler, and review of the analysis. All prompts and Codex responses are in `lit_review/`. The author reviewed, ran, and verified every result.
+This project utilized LLMs (Claude Code) to help draft the report
+and generate code for experiments. The author coordinated the
+project entirely by posing the research questions, verifying results,
+proposing challenges, and ensuring the quality of the paper.

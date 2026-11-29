@@ -1,0 +1,505 @@
+%% How Often You Ask -- report draft v1 (drafted by Claude under the author's direction; see "Use of AI Tools").
+%% Paste the body into the course's Overleaf acmart template if it differs from this preamble.
+\documentclass[sigconf]{acmart}
+
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\acmConference[IDC4290/CIS5930]{Projects in Data Science}{Fall 2026}{Florida State University}
+
+\usepackage{booktabs}
+
+\begin{document}
+
+\title{How Often You Ask: Predicting Performance Without AI from Learners' Asking Rate During Practice}
+
+\author{Liam Kandel}
+\affiliation{%
+  \institution{Florida State University}
+  \city{Tallahassee}
+  \state{Florida}
+  \country{USA}}
+\email{[your FSU email]} % TODO: replace with your FSU email
+
+\begin{abstract}
+AI chat helpers raise learners' scores during practice, but randomized experiments show that learners often solve fewer problems once the help is removed.
+Practice scores collected while the AI is available are inflated by the AI itself, and existing chat-log studies depend on labeling what learners wrote, so instructors lack a simple signal of who will struggle on their own.
+We propose \emph{asking rate}, the share of practice problems on which a learner sent the AI at least one message, as a label-free predictor of performance without AI.
+Using public data from two randomized fractions experiments with 539 learners who had an AI helper, we add early and late asking rate to a linear model with practice score, build the model on one experiment, and test it on the other.
+Asking rate lowers prediction error by 4.3 and 5.9 percentage points (9.6\% and 14.1\% below the best baseline), holds among learners with a perfect pretest, and separates near-perfect practice scorers who solved 85\% versus 43\% of new problems on their own; it adds little on a reading task and did not transfer to a real course where asking could only be counted per assignment.
+\end{abstract}
+
+\keywords{generative AI, learning analytics, help-seeking, chat logs, prediction}
+
+\maketitle
+
+%% ------------------------------------------------------------------
+\section{Introduction}
+
+Students now practice with AI chat helpers that can explain a step or simply hand over an answer.\footnote{Code, results, and data-download steps: \url{https://github.com/liamkandel/how-often-you-ask}}
+While the helper is available, practice scores go up. The problem is what happens when it is gone: on an exam, in the next course, or on a job, learners must solve problems on their own, and an instructor who sees only practice scores cannot tell who has learned and who has been carried by the AI.
+This paper asks whether the way a learner \emph{uses} the AI during practice can identify, in advance, who will struggle once it is removed.
+The question is practical: if a course platform could flag at-risk learners from their practice behavior, an instructor could step in before the exam rather than after it, and a learner could see the pattern while there is still time to change it.
+
+Recent randomized studies establish that the concern is real.
+In three online experiments, learners who practiced with a GPT-5 helper solved fewer problems after the helper was removed than learners who never had it~\cite{liu2026assistance}; in our reanalysis of the public release the gap is 6.3 points in the fractions experiment with a pretest and 11.1 points in the reading experiment.
+High-school students who practiced with plain GPT-4 scored 17\% lower on unaided exams than a control group~\cite{bastani2025guardrails}.
+Other work shows the effect depends on use: students who used AI to explain ideas kept their gains a week later~\cite{contractor2026learning}.
+To study use, recent chat-log studies classify message content, for example whether a learner asked for a solution, and relate it to later performance~\cite{li2026conversational,chen2026chatbased,mcnichols2026studychat}.
+
+These studies treat AI use either as a yes-or-no condition or as a content label that must be produced for every message.
+We treat it as something simpler and directly observable: how often a learner reaches for the AI at all.
+A count of the practice problems on which a learner asked the AI needs no message labeling, no access to message text, and could be logged by any course platform or tutoring app.
+
+Three challenges stand in the way.
+\textbf{C1:} practice scores are inflated by the AI. In our data, learners who asked the AI on every practice problem solved 97\% of practice problems but only 59\% of new problems on their own, below the 73\% of learners who never had AI, so practice scores alone cannot separate learners.
+\textbf{C2:} learners choose how often to ask, so a measure of asking might only reflect that weaker learners ask more.
+\textbf{C3:} a signal found in one group of learners must hold for new learners, not just fit the sample in which it was found.
+
+To address C1, we define each learner's \emph{asking rate}, the share of practice problems on which they sent the AI at least one message, computed separately for early and late practice.
+To address C2, we predict performance on new problems from practice score and asking rate together, and we test asking rate within a subgroup of learners who all had a perfect pretest.
+To address C3, we build the model on one randomized experiment and test it once on another experiment with different participants, in both directions, and we check a reading task and a real university course.
+
+Our contributions are:
+\begin{itemize}
+\item \textbf{Conceptually}, we introduce asking rate as a label-free warning sign of weak independent performance after AI-assisted practice.
+\item \textbf{Technically}, we give a simple, reproducible prediction setup with cross-experiment testing, ablations, and sensitivity analyses, all running in seconds on a laptop.
+\item \textbf{Experimentally}, on 539 learners from two randomized experiments, asking rate lowers prediction error by 4.3--5.9 points; we also report where it helps little (a reading task) and where it did not transfer (a real course).
+\end{itemize}
+
+%% ------------------------------------------------------------------
+\section{Related Work}
+
+\subsection{Does AI help hurt performance without AI?}
+Randomized studies increasingly measure what learners can do after AI help ends.
+Liu et al.\ removed a GPT-5 helper after about ten minutes and found lower solve rates and more skipped problems among learners who had it~\cite{liu2026assistance}.
+Bastani et al.\ found that unrestricted GPT-4 raised practice grades by 48\% but lowered unaided exam grades by 17\%, while a tutor that withheld answers largely avoided the loss~\cite{bastani2025guardrails}.
+Shen and Tamkin found lower quiz scores (50\% vs.\ 67\%) for developers who learned a new library with AI~\cite{shen2026skill}, and a course-integrated tutor trial found lower final grades in one comparison~\cite{liu2026tutoring}.
+Other studies find benefits: AI access raised one-week unaided scores~\cite{contractor2026learning}, a purpose-built tutor outperformed in-class active learning~\cite{kestin2025tutoring}, ChatGPT-written hints matched human hints~\cite{pardos2024chatgpt}, and a ten-week trial improved near transfer without improving a broad standardized test~\cite{learnlm2026tutoring}.
+Writing with ChatGPT improved essays without improving knowledge gain~\cite{fan2025metacognitive}, and offering GPT-4 in a large course reduced exam participation~\cite{nie2025gpt}.
+\emph{These studies compare groups with and without AI, so they cannot say which individual learners in the AI group are at risk.}
+
+\subsection{Reading the chat logs}
+A second line of work analyzes what learners type.
+Li et al.\ labeled dialogue acts with a panel of language models and found that thinking aloud predicted better and solution requests predicted worse unassisted game performance~\cite{li2026conversational}.
+Chen et al.\ found that students who ever sought answers from a course chatbot scored 8.1 points lower on a later midterm~\cite{chen2026chatbased}.
+The StudyChat dataset links students' ChatGPT dialogues in an AI course to grades~\cite{mcnichols2026studychat}, and a high-school programming study reports that solution-seeking went with lower exam performance~\cite{valletorre2026chatbots}.
+Interaction traces such as mouse and keyboard activity can also indicate overreliance~\cite{liu2026overreliance}, and simulated tutoring shows that language-model tutors intervene earlier and hand over full solutions more often than humans~\cite{teo2026overassist}.
+\emph{These studies classify message content, which requires labeling every message, and none tests a simple count of how often learners asked as a predictor on a new group of learners.}
+
+\subsection{Cognitive offloading}
+Using external tools to reduce mental effort is known as cognitive offloading~\cite{risko2016offloading}.
+Surveys link greater confidence in AI to less self-reported critical thinking~\cite{lee2025critical} and frequent AI use to lower critical-thinking scores~\cite{gerlich2025offloading}.
+Learners who wrote essays with ChatGPT struggled to quote their own work~\cite{kosmyna2025brain}, learning through ChatGPT produced shallower knowledge than web search~\cite{melumad2025search}, and on a large math platform, study time on AI-solvable problems and proctored retention both fell after ChatGPT's release~\cite{rismanchian2026faster}.
+\emph{This work describes offloading through surveys or platform-wide trends, without a per-learner measure of how often each person handed work to the AI.}
+
+\paragraph{Gap.}
+None of these studies measures how often each learner reached for the AI during practice and tests whether that count predicts performance once the AI is removed, on a different group of learners than the one used to build the predictor.
+
+%% ------------------------------------------------------------------
+\section{Problem Formulation}
+
+\subsection{Preliminaries: the AI-removal experiment}
+Our setting follows the design of Liu et al.~\cite{liu2026assistance}.
+Online participants from the United States are randomly assigned to an AI group or a control group.
+Both groups first solve a short pretest without help (in two of the three experiments), then work through a fixed sequence of practice problems.
+During practice, the AI group has a chat sidebar connected to a GPT-5 assistant that will explain, give hints, or state the answer, depending on what the participant types; the control group has no AI, and in two experiments sees a static help panel instead.
+After practice, the sidebar disappears for everyone and all participants solve three new problems of the same kind.
+On every problem a participant can submit an answer or press a skip button.
+Because assignment to the AI group is random, the two groups are comparable before practice; within the AI group, however, each participant decides on which practice problems to open the chat and what to type.
+This design gives three things our problem needs: a record of every message, tied to the practice problem it was sent on; a measure of performance with the AI (practice) and without it (the final problems); and a control group showing how well learners do without ever having the AI.
+
+\subsection{Definitions}
+A practice session gives a learner a sequence of problems with an AI chat helper available; afterward the helper is removed and the learner solves new problems alone.
+
+\begin{definition}[Practice session]
+Learner $i$ sees practice problems $p = 1, \dots, P$ with the AI available. Let $m_{ip}$ be the number of messages learner $i$ sent the AI while on problem $p$.
+\end{definition}
+
+\begin{definition}[Asking rate]
+The asking rate of learner $i$ is $a_i = \frac{1}{P}\sum_{p=1}^{P} \mathbf{1}[m_{ip} \geq 1]$. For a split point $k$, the early and late asking rates $a_i^{E}$ and $a_i^{L}$ use problems $p \leq k$ and $p > k$.
+\end{definition}
+
+\begin{definition}[Practice score]
+Let $s_i$ be the share of practice problems learner $i$ solved and $q_i$ the share they skipped, both with the AI available.
+\end{definition}
+
+\begin{definition}[Performance on own]
+Let $y_i$ be the share of new problems learner $i$ solved after the AI was removed.
+\end{definition}
+
+\noindent\fbox{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule}{%
+\textbf{Problem.} \emph{Given} $(s_i, q_i, a_i^{E}, a_i^{L})$ and $y_i$ for learners in one experiment, \emph{find} a predictor $f$ \emph{such that} $f(s_j, q_j, a_j^{E}, a_j^{L})$ has the smallest mean absolute error in predicting $y_j$ for learners $j$ in a different experiment.}}
+
+%% ------------------------------------------------------------------
+\section{Data and Analysis}
+
+\subsection{Datasets}
+Our main data are the public release of Liu et al.~\cite{liu2026assistance}, three online experiments in which participants were randomly assigned to practice with or without a GPT-5 chat helper, after which everyone solved three new problems without AI (Table~\ref{tab:data}).
+Experiments~1 and~2 use fraction arithmetic; Experiment~2 adds a three-problem pretest before practice.
+Experiment~3 uses SAT-style reading questions with five practice problems.
+Each practice record includes whether the problem was solved or skipped and the full chat log, so we can count the messages each learner sent on each practice problem.
+As a second, real-world check we use StudyChat~\cite{mcnichols2026studychat}: ChatGPT-style chat logs from an undergraduate AI course over two semesters, with grades for consenting students on assignments and proctored exams taken without AI.
+We analyze the 175 students who have both chat logs and grades, using Exam~2 and the two assignments before it.
+
+\begin{table}[t]
+\caption{Datasets. Liu et al.\ experiments randomize AI access; StudyChat is a real course. ``Asked'' counts practice problems with at least one message to the AI.}
+\label{tab:data}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & Exp 1 & Exp 2 & Exp 3 & StudyChat \\
+\midrule
+Task & fractions & fractions & reading & AI course \\
+Learners & 352 & 666 & 201 & 175 \\
+\quad with AI & 191 & 348 & 104 & 175 \\
+Pretest problems & 0 & 3 & 1 & prior exam \\
+Practice problems & 12 & 11 & 5 & 2 assignments \\
+Problems on own & 3 & 3 & 3 & Exam 2 \\
+Messages to AI & 1,877 & 3,008 & 408 & 14,713 \\
+Problems asked & 1,611 & 2,515 & 338 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Preprocessing}
+For each learner in an AI group we order practice problems as presented, count the messages sent on each, and mark a problem as \emph{asked} if at least one message was sent.
+We use all released participants rather than the exclusion rules of the original paper, for the reason given in Section~\ref{sec:selection}.
+Practice and final records are aggregated to one row per learner.
+
+\paragraph{How often learners asked.}
+Asking the AI was the norm rather than the exception.
+The average asking rate was 0.70 in Experiment~1 and 0.66 in Experiment~2.
+About a third of learners with AI asked on every practice problem (32\% in Experiment~1 and 37\% in Experiment~2), while 8\% and 12\% never asked.
+The remaining learners spread across the full range: in Experiment~2, 36 asked on up to a third of the problems, 70 on between a third and two thirds, and 72 on more than two thirds but not all.
+On the reading task, 57 of 104 learners (55\%) asked on every one of the five practice problems.
+This spread is what makes asking rate usable as a predictor in the fractions experiments, and its pile-up at the maximum on the reading task foreshadows the weaker result there (Section~\ref{sec:eval}).
+
+\subsection{Observations that shape the design}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_bars.pdf}
+\caption{Learners who asked the AI on every practice problem in Experiment~2 ($n=128$) solved 97\% of practice problems but 59\% of new problems once the AI was removed, below the 73\% of learners who never had AI ($n=318$). Error bars: bootstrap 95\% intervals.}
+\Description{Bar chart with three bars: 97 percent during practice with AI, 59 percent on their own after AI was removed, and 73 percent for people who never had AI.}
+\label{fig:bars}
+\end{figure}
+
+\paragraph{O1: Practice scores hide who learned (C1).}
+In Experiment~2, 128 of 348 learners with AI asked it on every practice problem.
+Their practice score was 97\%, but they solved only 59\% of new problems on their own, below the 73\% of learners who never had AI (Figure~\ref{fig:bars}).
+\emph{Design choice:} practice score cannot be the only predictor; we add each learner's asking rate.
+
+\paragraph{O2: Heavy askers started slightly weaker (C2).}
+Learners who asked on most or all practice problems had lower pretest scores (0.62--0.63 of pretest problems solved) than those who asked rarely (0.72--0.74).
+\emph{Design choice:} we control for practice performance and check asking rate among learners with a perfect pretest.
+
+\paragraph{O3: Asking is almost always a single message.}
+Of the practice problems on which learners asked, 89\% (Experiment~1: 1,428 of 1,611) and 87\% (Experiment~2: 2,180 of 2,515) involved exactly one message.
+\emph{Design choice:} we count whether a learner asked at all ($m_{ip} \geq 1$), not the length of the conversation.
+
+\subsection{The effect of AI access, and who is compared}
+\label{sec:selection}
+
+\begin{table}[t]
+\caption{Effect of randomized AI access on the three final problems (AI group minus control group, percentage points of all final problems, all released participants, bootstrap 95\% CI). ``Wrong'' counts attempted but incorrect answers.}
+\label{tab:withdrawal}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Solved & Skipped & Wrong \\
+\midrule
+Exp 1 & $-2.2$ [$-10.5$, 6.5] & 2.5 [$-4.9$, 9.9] & $-0.3$ [$-7.2$, 6.4] \\
+Exp 2 & $-6.3$ [$-11.7$, $-0.8$] & 2.3 [$-1.6$, 6.3] & 4.0 [$-0.5$, 8.6] \\
+Exp 3 & $-11.1$ [$-19.8$, $-2.2$] & 2.8 [0.2, 5.8] & 8.2 [$-0.8$, 16.6] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Before modeling individual learners, we checked the group-level effect that motivates the work (Table~\ref{tab:withdrawal}).
+Comparing the randomized groups on all released participants, AI access lowered the share of new problems solved by 6.3 points in Experiment~2 (73.4\% to 67.0\%) and by 11.1 points in Experiment~3 (83.5\% to 72.4\%).
+In both, more of the lost solves came from wrong answers on attempted problems than from extra skips, so most learners who had the AI kept trying and got the problems wrong.
+In Experiment~1 the gap is 2.2 points and not significant.
+This differs from the 57\% versus 74\% reported for Experiment~1 by Liu et al.\ because of who is compared.
+Requiring at least three solved practice problems, a rule based on performance the AI itself raises, removes 39 of 161 control learners but only 6 of 191 AI learners and widens the Experiment~1 gap to 15.2 points.
+The original authors also applied checks we cannot see in the release, such as attention checks, so we do not claim their estimate is wrong; we only note that a rule depending on the treatment can change the comparison, and we keep all released participants.
+\emph{Design choice:} the group-level effect is real in Experiments~2 and~3 but varies across learners, which motivates predicting it learner by learner.
+
+\subsection{Data ethics}
+The Liu et al.\ release is public and de-identified but carries no license file, so we analyze it locally and do not redistribute it; our repository provides download steps instead.
+StudyChat is released under CC BY 4.0 to users who accept its terms, with chat logs and grades from consenting students.
+No message text appears in our repository.
+
+%% ------------------------------------------------------------------
+\section{Methodology}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_framework.pdf}
+\caption{Framework. Each learner's practice session (1) yields an asking rate and a practice score (2), which a linear model (3) uses to predict the share of new problems the learner solves after the AI is removed (4). Tags C1--C3 mark the challenge each component addresses; the model is built on one experiment and tested on another.}
+\Description{Flow diagram: practice session with eleven problem squares, some marked as asked; arrows to asking rate and practice score boxes; then a linear regression model; then a prediction box. An evaluation band below lists the cross-experiment test, baselines, and checks.}
+\label{fig:framework}
+\end{figure*}
+
+Figure~\ref{fig:framework} shows the framework.
+From each learner's practice session we compute two kinds of features, asking rate and practice score, and a linear model predicts the share of new problems the learner will solve once the AI is gone.
+
+\subsection{Asking rate (C1)}
+To address C1, we measure how often each learner reached for the AI instead of how well they scored with it.
+Following Definition~2, a practice problem counts as asked if the learner sent the AI at least one message on it.
+We compute the asking rate separately for the early and late parts of practice, because a learner who relies on the AI from the first, easiest problems may differ from one who turns to it only as problems get harder.
+The split point is fixed in advance: problems 1--6 of 12 in Experiment~1, 1--5 of 11 in Experiment~2, and 1--2 of 5 in Experiment~3.
+For example, a learner who asked on 7 of 11 practice problems has an asking rate of 64\%.
+Because asking rate depends only on whether a message was sent, it requires no labeling and no access to message content.
+
+\subsection{Prediction model (C2)}
+To address C2, the model includes practice performance alongside asking rate, so asking rate must add information beyond how well the learner scored:
+\begin{equation}
+\hat{y}_i = \beta_0 + \beta_1 s_i + \beta_2 q_i + \beta_3 a_i^{E} + \beta_4 a_i^{L}.
+\label{eq:model}
+\end{equation}
+We fit Equation~\ref{eq:model} by ordinary least squares.
+A linear model has five parameters, is easy to inspect, and is appropriate for training sets of a few hundred learners.
+When an experiment has a pretest, within-experiment analyses also include the pretest score; cross-experiment tests omit it because Experiment~1 has none.
+
+\subsection{Cross-experiment protocol (C3)}
+To address C3, we build the model on all AI-group learners in one experiment and evaluate it once on all AI-group learners in another, in both directions (Experiment~2 $\rightarrow$ Experiment~1 and Experiment~1 $\rightarrow$ Experiment~2).
+The two experiments recruited different participants, so this tests whether the model works on learners it was not built on.
+We also report five-fold cross-validation within each experiment, repeated with ten random seeds.
+
+\subsection{Baselines}
+\label{sec:baselines}
+We compare against three baselines:
+(1)~\emph{average score}, which predicts the training-set mean for everyone;
+(2)~\emph{practice score}, Equation~\ref{eq:model} without asking rate; and
+(3)~\emph{practice score + type of help}, which adds the share of a learner's first messages that ask the AI for the answer, the content measure used in prior chat-log studies~\cite{li2026conversational,chen2026chatbased}.
+To build baseline~3 without hand labeling, we labeled the first message on each asked practice problem (4,464 messages across the three experiments) twice.
+The first labeler is a set of fixed keyword rules, written and frozen before any outcome was joined to the messages, that assigns each message to one of four kinds: asking for the answer (for example, ``solve'' or ``what is the answer?'', or sending only the problem's expression), asking how to proceed (a hint, a first step, or an explanation), checking the learner's own answer (``is it 3/20?''), or other (greetings and off-task text).
+The second labeler is a language model (Codex, gpt-6.2-sol) given the same four definitions and only the message text, with no outcomes and no rule labels.
+The two labelers agree on whether a message asks for the answer with Cohen's $\kappa = 0.74$ when a bare expression counts as a request for the answer, and on all four kinds with $\kappa = 0.57$ (81\% raw agreement).
+Agreement is highest for fractions (Experiment~1: $\kappa = 0.64$; Experiment~2: $0.55$) and lowest for reading questions ($0.41$), where pasted question text is harder to interpret.
+Agreement between two automated labelers shows consistency, not correctness, so we also compared the labels with an outside measure that neither labeler saw.
+Grouping Experiment~2 learners by what they mostly asked for, the labels reproduce the participants' own survey answers reported by Liu et al.: 61\%, 27\%, and 12\% reported mostly asking for answers, asking for hints or other help, and not using the AI, compared with 60.6\%, 27.3\%, and 12.1\% from the language-model labels.
+Baseline~3 uses the language-model labels.
+
+\subsection{Complexity}
+Computing asking rate is linear in the number of messages, and fitting Equation~\ref{eq:model} is a least-squares problem with five parameters.
+The full set of experiments in Section~\ref{sec:eval}, including bootstrap intervals and all sensitivity runs, takes 5.7 seconds on a laptop CPU.
+
+%% ------------------------------------------------------------------
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Setup}
+\paragraph{Datasets and splits.} Liu et al.\ Experiments~1--3 and StudyChat (Table~\ref{tab:data}). Cross-experiment tests train on all AI-group learners of one fractions experiment and test once on the other.
+\paragraph{Metric.} Mean absolute error (MAE, $\downarrow$) between predicted and actual share of new problems solved, in percentage points: $\mathrm{MAE} = \frac{1}{n}\sum_j |\hat{y}_j - y_j| \times 100$. A prediction of 50\% for a learner who solved 67\% is 17 points off. We report the paired reduction in MAE relative to the practice-score baseline with participant-bootstrap 95\% intervals (5,000 resamples).
+\paragraph{Implementation.} Python 3.12 with scikit-learn 1.9.1 and statsmodels 0.15.0 on a laptop CPU (WSL2, no GPU). All random steps use seed 0; cross-validation uses seeds 0--9.
+\paragraph{Research questions.}
+\textbf{RQ1}: Does asking rate improve prediction on new learners?
+\textbf{RQ2}: Which parts of asking rate carry the signal?
+\textbf{RQ3}: How sensitive is the result to its settings?
+\textbf{RQ4}: Does it only reflect weaker learners asking more?
+\textbf{RQ5}: What does it look like for individual groups, and where does it fail?
+\textbf{RQ6}: How costly is it?
+
+\subsection{RQ1: Overall comparison}
+
+\begin{table*}[t]
+\caption{Prediction error (MAE in percentage points, lower is better) for the share of new problems solved after the AI was removed. Left: model built on one experiment and tested once on the other. Right: five-fold cross-validation within each experiment, mean $\pm$ std over 10 seeds. Best in bold, second best underlined; last row: reduction relative to the best baseline.}
+\label{tab:main}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{Cross-experiment} & \multicolumn{3}{c}{Within experiment (CV)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Model & Exp 2 $\rightarrow$ Exp 1 & Exp 1 $\rightarrow$ Exp 2 & Exp 1 & Exp 2 & Exp 3 (reading) \\
+\midrule
+Average score & 36.05 & 36.49 & 37.84 $\pm$ 0.19 & 32.15 $\pm$ 0.10 & 30.53 $\pm$ 0.21 \\
+Practice score & 35.00 & 35.02 & 36.05 $\pm$ 0.24 & 29.75 $\pm$ 0.11 & 26.74 $\pm$ 0.26 \\
+Practice score + type of help & \underline{34.01} & \underline{33.93} & \underline{35.23 $\pm$ 0.27} & \underline{29.33 $\pm$ 0.17} & \underline{25.78 $\pm$ 0.31} \\
+Practice score + asking rate (ours) & \textbf{30.76} & \textbf{29.15} & \textbf{30.67 $\pm$ 0.19} & \textbf{26.06 $\pm$ 0.13} & \textbf{25.63 $\pm$ 0.31} \\
+\midrule
+Reduction vs.\ best baseline & 9.6\% & 14.1\% & 12.9\% & 11.1\% & 0.6\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_scissors.pdf}
+\caption{Share of problems solved during practice with AI (orange) and on new problems after the AI was removed (blue), grouped by the share of practice problems on which learners asked the AI. Dashed line: average of learners who never had AI. Shaded bands: bootstrap 95\% intervals. Groups are self-selected.}
+\Description{Two line charts for Experiments 2 and 1. As asking rate rises from none to every problem, practice scores rise to 96 to 97 percent while scores on their own fall to 59 and 42 percent.}
+\label{fig:scissors}
+\end{figure*}
+
+Adding asking rate gives the lowest error in every fractions setting (Table~\ref{tab:main}).
+Built on Experiment~2 and tested once on Experiment~1, it lowers MAE from 35.00 to 30.76, a reduction of 4.25 points (95\% CI $[2.25, 6.23]$); in the reverse direction it lowers MAE from 35.02 to 29.15, a reduction of 5.87 points ($[4.08, 7.73]$).
+Adding the type of help instead lowers MAE by about one point (0.99 $[0.27, 1.69]$ and 1.08 $[0.00, 2.15]$).
+Cross-validation within each fractions experiment gives the same ordering with small variation across seeds (standard deviations of 0.10--0.27 points).
+
+Figure~\ref{fig:scissors} shows why.
+As the share of practice problems on which learners asked the AI rises from none to all, their practice score rises to 96--97\%, while the share of new problems they solve on their own falls to 59\% in Experiment~2 and 42\% in Experiment~1, below the averages of learners who never had AI (73\% and 57\%).
+A model that sees only the practice score treats these learners as the strongest; asking rate identifies them as the most at risk.
+
+The fitted models agree on the direction and size of the effect.
+With all features standardized, early asking rate has a coefficient of $-14.8$ points per standard deviation in Experiment~2 ($p < 0.001$, controlling for practice and pretest scores) and $-11.3$ in Experiment~1 ($p = 0.004$); late asking rate is $-2.7$ ($p = 0.22$) and $-11.4$ ($p = 0.002$).
+Practice score keeps a positive coefficient (10.5 and 16.7), so asking rate adds to, rather than replaces, what practice performance says.
+The models explain 31\% and 26\% of the variance in performance on new problems, a large share given that each learner's outcome is measured on only three problems.
+The pattern is not perfectly smooth: in Experiment~2 the two highest groups solve 53\% and 59\%, and learners who asked on a few problems did slightly better than those who never asked.
+
+\subsection{RQ2: Ablation}
+
+\begin{table}[t]
+\caption{Ablation: MAE (points, lower is better) when adding one part of asking rate to the practice-score model, in both cross-experiment directions. Best in bold.}
+\label{tab:ablation}
+\small
+\begin{tabular}{lcc}
+\toprule
+Added to practice score & Exp 2$\rightarrow$1 & Exp 1$\rightarrow$2 \\
+\midrule
+(nothing) & 35.00 & 35.02 \\
+Overall asking rate & \textbf{30.37} & 29.37 \\
+Early asking rate only & 31.04 & \textbf{28.19} \\
+Late asking rate only & 31.10 & 31.42 \\
+Early + late (ours) & 30.76 & 29.15 \\
+Early + late + messages per problem & 30.52 & 28.71 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every form of asking rate lowers error by at least 3.6 points in both directions (Table~\ref{tab:ablation}).
+Early asking rate alone is as strong as or stronger than late asking rate alone (3.97 vs.\ 3.90 and 6.83 vs.\ 3.60 points), consistent with the idea that reaching for the AI on the first, easiest problems is a strong warning sign.
+A single overall asking rate performs about as well as the early-plus-late split, so the simplest version of the measure is sufficient.
+Adding the number of messages per asked problem changes error by less than half a point.
+We report the early-plus-late model as our main result because it was fixed before testing; for practical use we would recommend the single overall rate, which is simpler to compute and explain and performs as well.
+
+\subsection{RQ3: Sensitivity}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_sensitivity.pdf}
+\caption{Reduction in prediction error from adding asking rate (Experiment~2 $\rightarrow$ Experiment~1; higher is better; shaded: 95\% intervals). Left: where early practice ends. Middle: messages needed to count a problem as asked. Right: ridge penalty on standardized features; small values match ordinary least squares.}
+\Description{Three line charts. Left: the gain stays near 4 points for early fractions from 0.25 to 0.75. Middle: the gain is about 4 points at one message and near zero at two or three. Right: the gain stays near 4 points until the ridge penalty exceeds 100.}
+\label{fig:sensitivity}
+\end{figure*}
+
+Figure~\ref{fig:sensitivity} varies three settings over wide ranges.
+Moving the end of early practice from the first 25\% to the first 75\% of problems leaves the reduction between 4.07 and 4.28 points.
+Replacing least squares with ridge regression leaves it at 4.24--4.25 points for penalties from 0.01 to 10; only very heavy penalties, which shrink all coefficients toward zero, reduce it (3.73 at 100 and 1.16 at 1,000).
+The one setting that matters is the threshold for counting a problem as asked: requiring two or more messages removes the gain ($-0.17$ points, $[-0.86, 0.50]$).
+This follows from O3: almost all asking was a single message, and no learner sent two or more messages on every practice problem, so a two-message threshold measures rare back-and-forth conversations, which were unrelated to performance on their own (correlation 0.02--0.07).
+The signal is in whether a learner reached for the AI at all.
+
+\subsection{RQ4: Is it only weaker learners asking more?}
+If asking rate only reflected prior ability, it should not predict performance among learners of equal measured ability.
+Among the 140 Experiment~2 learners with AI who solved all three pretest problems, each additional 25 points of asking rate predicts 6.33 points fewer new problems solved on their own (95\% CI $[-9.37, -3.29]$).
+Using only the first three practice problems, which the task designates as its easy block, and adjusting for pretest score across all 348 learners, the estimate is $-6.20$ points ($[-8.20, -4.21]$).
+These checks rule out measured prior ability as the full explanation.
+They do not rule out unmeasured differences such as motivation, so we interpret asking rate as a predictor, not a cause.
+
+\subsection{RQ5: Case study and failure cases}
+
+\begin{table}[t]
+\caption{Case study: Experiment~1 learners who solved at least 11 of 12 practice problems. Predictions come from models built on Experiment~2.}
+\label{tab:case}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & Asked on half or fewer & Asked on every problem \\
+\midrule
+Learners & 24 & 56 \\
+Practice score & 96.5\% & 97.8\% \\
+Solved on own (actual) & \textbf{84.7\%} & \textbf{42.9\%} \\
+Predicted: practice score & 70.6\% & 71.1\% \\
+Predicted: + asking rate & 95.4\% & 56.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Case study.}
+Table~\ref{tab:case} follows Experiment~1 learners who solved almost every practice problem.
+Their practice scores are nearly identical (96.5\% and 97.8\%), and the practice-score model predicts about 71\% for both groups.
+On their own, those who asked the AI on half or fewer problems solved 84.7\% of new problems, while those who asked on every problem solved 42.9\%.
+With asking rate, the predictions move in the right direction for both groups (95.4\% and 56.3\%), though they overshoot the first and remain too high for the second.
+
+\paragraph{Failure case 1: reading comprehension.}
+On the reading task (Experiment~3), asking rate lowers cross-validated error by only 1.1 points relative to practice score, about the same as type of help (Table~\ref{tab:main}).
+Here 57 of 104 learners asked on every one of the five practice problems and still solved 72.5\% on their own, close to the 78.3\% of those who never asked and below the 83.5\% of learners who never had AI.
+With only five practice problems and most learners at the maximum asking rate, the measure has little room to separate learners.
+The task may also matter: a multi-step fraction problem builds a procedure that the next problem reuses, so skipping the work on one problem costs practice on the next, whereas each reading question depends on a new passage, so asking the AI on one question may cost less on the following one.
+We treat this as a hypothesis for future work rather than a finding.
+
+\paragraph{Failure case 2: a real course.}
+In StudyChat, asking rate could only be measured per assignment: whether a student used the chatbot on each of the two assignments before Exam~2.
+Adding this coarse asking rate to prior exam and assignment grades did not improve prediction of Exam~2 (MAE 7.28 vs.\ 7.14 exam points), and its coefficient was near zero ($-0.16$ points per standard deviation, $p = 0.87$).
+Of 175 students, 119 used the chatbot on both assignments, 48 on one, and 8 on neither, so the measure barely varied.
+Coarsening the fractions data the same way, by treating the two halves of practice as two ``assignments,'' still reduced error by 2.30 points ($[0.99, 3.61]$), so coarse measurement alone does not fully explain the failure; the longer gap between chatting and the exam and scores clustered near the top (mean 92.7) may also contribute.
+
+\subsection{RQ6: Efficiency}
+All features are counts over messages, and the model has five parameters.
+Running every analysis in this section, including 5,000-sample bootstraps and all sensitivity runs, takes 5.7 seconds on a laptop CPU with no GPU, so asking rate could be computed live inside a course platform.
+
+%% ------------------------------------------------------------------
+\section{Discussion}
+
+\subsection{What asking rate captures}
+Asking rate counts how often a learner turned to the AI before doing the work themselves.
+Two results suggest it captures delegation more than conversation.
+First, almost every ask was a single message, and the signal disappears when only multi-message exchanges are counted (Section~\ref{sec:eval}, RQ3).
+A learner who types one message on a problem and then submits a correct answer has, in most cases, handed that problem to the AI.
+Second, early asking rate is at least as predictive as late asking rate.
+The early problems are the easiest, so a learner who asks the AI on them is less likely to be responding to difficulty and more likely to be skipping the attempt altogether.
+This reading fits the cognitive offloading literature~\cite{risko2016offloading} and the finding that guardrails which withhold answers reduce the cost of AI practice~\cite{bastani2025guardrails}: what seems to matter is whether the learner does the thinking, and a count of asks is a cheap, observable proxy for how often they did not.
+This is an interpretation, not something our data test directly; the messages themselves would be needed to confirm that single-message asks were requests for the answer, and our content labels suggest most were (Section~\ref{sec:baselines}).
+
+\subsection{A content-based alternative that did not help}
+Before settling on asking rate, we tested a content-based idea from the project's proposal: that learners who \emph{shift} from asking how to proceed to asking for the answer during practice do worse on their own.
+Among the 265 Experiment~2 learners who messaged the AI in both halves of practice, we measured the change in the share of answer requests from the first to the second half and added it to a model that already included practice score, chat activity, and the overall share of answer requests.
+The change did not improve prediction under any of the three labelings (changes in MAE of $-0.09$ to $-0.21$ points; a model with each learner's labels shuffled across their own problems did as well, permutation $p \geq 0.50$).
+One reason is that there was little change to measure: 139 of the 265 learners had the same share of answer requests in both halves.
+We report this to show that the asking-rate result was not chosen from many tries without disclosure, and because it points to the same conclusion as the ablation: what predicts performance on one's own is whether the learner reached for the AI, which this data records more reliably than shifts in phrasing.
+
+\subsection{Implications for instructors and platforms}
+Asking rate is easy to deploy.
+It needs only a timestamped record of which problem a learner was on when they messaged the AI, not the message text, which makes it compatible with privacy rules that limit storing student writing.
+It can be computed after a handful of problems and updated live, so a platform could flag a learner whose early asking rate is high while their practice score looks excellent, the exact case in which practice scores mislead (Table~\ref{tab:case}).
+A flag could trigger a gentle intervention, such as asking the learner to attempt the next problem before the AI responds.
+Because the measure is a prediction and not a diagnosis, it should support an instructor's judgment rather than grade or penalize learners.
+
+\subsection{Threats to validity}
+\emph{Internal validity.} Learners chose how often to ask, so asking rate may stand in for unmeasured traits such as motivation or test-taking effort; the perfect-pretest and easy-problem checks address measured ability only.
+\emph{Outcome reliability.} Each learner's performance on their own is measured on three problems, so individual outcomes take only four values; this limits how accurate any predictor can be and widens confidence intervals.
+\emph{External validity.} The fractions experiments are short online sessions with paid participants and a single assistant; the reading task and the real course, where the result was weak or absent, show the measure does not automatically generalize.
+\emph{Analysis choices.} The asking-rate idea was first noticed in Experiment~2 and then written down and frozen before the full Experiment~1 test, but an earlier planned analysis had already shown that chat activity helped prediction in part of Experiment~1; we therefore describe the Experiment~1 result as a cross-experiment test rather than an untouched holdout.
+\emph{Construct validity.} A problem counts as asked if any message was sent, including a greeting or an off-task remark; such messages were a small share of first messages (about 4\% by the language-model labels), but they add noise to the measure.
+
+%% ------------------------------------------------------------------
+\section{Conclusion}
+We asked whether how learners use an AI helper during practice can predict how they perform once the helper is gone.
+Counting the share of practice problems on which a learner asked the AI, early and late in practice, and adding it to a linear model with practice score lowered prediction error by 4.3--5.9 points on learners from a different experiment, 9.6--14.1\% below the best baseline.
+Among near-perfect practice scorers, learners who asked on every problem solved 42.9\% of new problems on their own versus 84.7\% for those who asked on half or fewer, a difference the practice score could not see.
+
+\paragraph{Limitations.}
+Our results show a pattern, not a cause: AI access was randomized, but how often each learner asked was their own choice, and unmeasured differences such as motivation may explain part of the link.
+The main data come from short online sessions of fraction arithmetic with three test problems per learner, so individual outcomes are coarse.
+Asking rate helped little on a reading task and did not transfer to a real course, where it could only be measured per assignment.
+The type-of-help baseline relies on automated labels validated against participants' self-reports at the group level, not message by message.
+Finally, we predict performance a few minutes after practice, not days or weeks later, so we cannot say whether asking rate also predicts longer-term retention.
+
+\paragraph{Future work.}
+First, randomize a ``try first, then ask'' rule in a real class, delaying the AI's answer until a learner has attempted the problem, to test whether lowering asking rate protects performance on their own.
+Second, log AI use per problem in real courses so asking rate can be measured at the same grain as in the experiments.
+Third, apply the same measure to chat logs from other randomized studies, such as the high-school trial of Bastani et al.~\cite{bastani2025guardrails}, to test it across ages and subjects.
+
+\section*{Use of AI Tools}
+This project was carried out with substantial help from AI tools, used under the author's direction.
+The author posed the research question and chose the data in the project proposal, set the project's constraints (no hand labeling, a simple single-idea story), chose among the analysis options, and reviewed and directed revisions of the slides and this report.
+Claude (Anthropic) searched the literature, wrote the analysis code, ran the experiments, and drafted this report.
+Codex (OpenAI) searched the literature in parallel, reviewed the design and results, checked the slides' numbers, and served as the second labeler for the type-of-help baseline.
+All prompts and Codex responses are in the project repository. The author is responsible for every claim in this report.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
