@@ -32,7 +32,10 @@ Run from the repository root. All random steps use seed 0; bootstrap intervals u
 | Report item | Command | Output |
 |---|---|---|
 | Withdrawal effect by randomized group (data analysis) | `.venv/bin/python scripts/02_rq1_withdrawal.py` | `results/rq1_withdrawal.csv` |
+| Figure 1: framework | `.venv/bin/python scripts/10_fig_framework.py` | `results/figures/fig_framework.pdf` |
+| Figure 2: every-problem askers vs never-had-AI | `.venv/bin/python scripts/11_fig_bars.py` | `results/figures/fig_bars.pdf` |
 | Main figure (practice vs on-their-own by asking rate) | `.venv/bin/python scripts/06_fig_scissors.py` | `results/figures/fig_scissors.pdf` |
+| Figure 3: sensitivity (run `09_report_experiments.py` first) | `.venv/bin/python scripts/12_fig_sensitivity.py` | `results/figures/fig_sensitivity.pdf` |
 | Main result, ablation, repeated runs, sensitivity, Experiment 3, case study, runtime | `.venv/bin/python scripts/09_report_experiments.py` | `results/report_experiments.json`, `results/REPORT_TABLES.md` |
 | Check: perfect-pretest people and easy problems only | `.venv/bin/python scripts/08_breadth_confound_checks.py` | `results/breadth_confound_checks.json` |
 | Real-course check (StudyChat, Exam 2) | `.venv/bin/python scripts/05_studychat.py --exam e2 --mapping primary --out results/studychat_e2_primary.json` | `results/studychat_*.json` |
