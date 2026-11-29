@@ -1,5 +1,0 @@
-You are Codex, fact-checking a slide deck Claude drafted for a student's final presentation. Be strict.
-Slides: slides/project/slides/*.html (order: cover, problem, data, insights, method, setup, results, robustness, lessons). Speaker notes are in <aside>.
-Ground truth: results/*.json, results/*.csv, results/RESULTS_v1.md, results/label_agreement.json, lit_review/LITERATURE_REVIEW.md, lit_review/PREREG_reliance_breadth.md, lit_review/codex_review1.md (your own earlier review), and the scripts in scripts/. You may run read-only python with /home/liamk/data_science_project/.venv/bin/python.
-
-For EVERY number and factual claim on every slide and in the notes: verify it against the ground truth. Output a markdown table: slide | claim (short quote) | status (OK / WRONG / UNSUPPORTED / MISLEADING) | correct value or fix. Then list any claim that overstates causality or the held-out status (recall your review: Exp 1 is "cross-experiment transfer", not untouched). Keep the final answer concise; only list non-OK items in detail, and give a count of OK items. Do not modify files.

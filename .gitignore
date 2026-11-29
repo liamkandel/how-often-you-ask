@@ -19,4 +19,5 @@ results/*.pdf
 explainer/
 
 
+# Literature notes, design debate and Codex logs (kept locally only)
 lit_review/

@@ -46,15 +46,15 @@ Run from the repository root. All random steps use seed 0; bootstrap intervals u
 
 The LLM labels used in the report are already included as `data/derived/liu_llm_labels.csv`, so the Codex step can be skipped. The batch files it reads contain message text and are not committed; regenerate them with `01_extract_liu_prompts.py` followed by `.venv/bin/python scripts/01b_make_llm_batches.py`. The labeling instructions given to the model are in `data/derived/llm_batches/LABEL_PROMPT.md`.
 
-Additional analyses from the exploration phase (not central to the report): `scripts/03_rq2_drift.py` (change in type of help over practice) and `scripts/04_reliance_breadth.py` (the frozen first test of asking rate; see `lit_review/PREREG_reliance_breadth.md`).
+Additional analyses from the exploration phase (not central to the report): `scripts/03_rq2_drift.py` (change in type of help over practice) and `scripts/04_reliance_breadth.py` (the frozen first test of asking rate).
 
 ## Repository layout
 
 ```
 scripts/      analysis code (numbered in run order)
 results/      every number reported (JSON/CSV/MD) and figures
-lit_review/   literature review, design notes, frozen test plan, Codex reviews
 slides/       final presentation source
+report/       report source (LaTeX), references, figures
 data/derived/ liu_llm_labels.csv (IDs + labels only)
 ```
 
