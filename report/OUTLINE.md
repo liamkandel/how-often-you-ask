@@ -128,7 +128,7 @@ Source: `lit_review/LITERATURE_REVIEW.md`.
 - [x] **Figure 3** `results/figures/fig_sensitivity.pdf` (`scripts/12_fig_sensitivity.py`). Full width. Caption idea: "Reduction in prediction error from adding asking rate (Experiment 2 → Experiment 1; higher is better; shaded: 95% intervals). Left: where early practice ends (default: problems 1–6 of 12 and 1–5 of 11). Middle: messages needed to count a problem as asked; 87–89% of asked problems had a single message, so requiring 2+ removes the signal. Right: ridge penalty on standardized features; small values match ordinary least squares."
 - [x] **Main-results figure** for RQ1 or the case study: `results/figures/fig_scissors.pdf` (`scripts/06_fig_scissors.py`). Full width.
 - [ ] **Tables 1–4** in LaTeX (numbers above).
-- [x] **BibTeX**: `report/references.bib`, 22 entries, all verified. Fetched from Crossref (by DOI) and arXiv, using published versions where they exist. Three entries are hand-written and marked `HAND`. Before submitting, open the LearnLM/Eedi report PDF and confirm its exact title.
+- [x] **BibTeX**: `report/references.bib`, 22 entries, all verified. Fetched from Crossref (by DOI) and arXiv, using published versions where they exist. Three entries are hand-written and marked `HAND`. The LearnLM/Eedi title and authors were checked against the report PDF.
 - [ ] Footnote on page 1: https://github.com/liamkandel/how-often-you-ask
 - [ ] A sentence on AI-tool use (Claude, Codex), matching the README.
 
